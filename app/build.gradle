@@ -1,4 +1,4 @@
-plugins { id 'com.android.application' }
+plugins { id 'com.android.application' version '8.2.2' }
 
 android {
     namespace 'ph.edu.ngmnhs.textmore'

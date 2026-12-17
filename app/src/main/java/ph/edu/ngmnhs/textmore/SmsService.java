@@ -161,7 +161,16 @@ public class SmsService extends Service {
                     for (int i = 0; i < jobs.length() && running; i++) {
                         JSONObject j = jobs.getJSONObject(i);
                         long id = j.getLong("id");
-                        String phone = j.optString("phone"), msg = j.optString("message");
+                        String phone = SmsSender.normalize(j.optString("phone")), msg = j.optString("message");
+                        if (phone.isEmpty()) {
+                            JSONObject o = new JSONObject();
+                            o.put("id", id).put("ok", false).put("error", "bad phone number").put("permanent", true);
+                            unreported.add(o);
+                            failCount++;
+                            log("FAILED #" + id + ": bad phone number");
+                            if (!nap(delay)) break;
+                            continue;
+                        }
                         status = "Sending #" + id;
                         SmsSender.Result res = SmsSender.send(this, phone, msg);
                         JSONObject o = new JSONObject();
